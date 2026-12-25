@@ -1,0 +1,17 @@
+---
+title: "Course index"
+description: "Every page in the course, filterable by topic."
+listing:
+  contents: "*/index.qmd"
+  type: table
+  sort: false
+  categories: true
+  fields: [title, description, categories]
+  field-display-names:
+    title: "Section"
+    description: "Covers"
+toc: false
+---
+
+The seven sections in order. Use the topic filters to pull together sections on one
+subject.

@@ -1,0 +1,180 @@
+---
+title: "Supervised learning"
+subtitle: "Predicting a count, then predicting a presence"
+description: "Linear regression and logistic regression."
+order: 4
+title-slide-attributes:
+  data-kicker: "Fundamentals of Machine Learning in Marine Science · Section 4"
+  data-section-href: "../chapters/04-supervised-learning/index.html"
+  data-note: "Every example uses one simulated coastal survey. The numbers are not results about a real species."
+---
+
+## In this section {#contents}
+
+::: {.tiles data-auto=""}
+:::
+
+## A squared input bends the line into a curve {#linear-and-polynomial-regression .idea data-page="Linear and polynomial regression" data-href="../chapters/04-supervised-learning/linear-and-polynomial-regression.html"}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 420" role="img" aria-label="Two panels of the same points, which rise to a peak and fall. A straight line has one slope and misses the peak. Adding a squared input bends the line into a curve with one peak, which beyond the data keeps falling, below zero.">
+  <rect class="card" x="0" y="0" width="580" height="410" rx="14"/>
+  <text class="head" x="32" y="56">Linear regression</text>
+  <text class="lab mute" x="32" y="90">ONE SLOPE PER INPUT</text>
+  <g transform="translate(110 110)">
+    <line class="axis" x1="0" y1="0" x2="0" y2="240"/><line class="axis" x1="0" y1="200" x2="420" y2="200"/>
+    <g class="f-grey"><circle cx="40" cy="160" r="7"/><circle cx="70" cy="120" r="7"/><circle cx="100" cy="90" r="7"/><circle cx="135" cy="60" r="7"/><circle cx="170" cy="50" r="7"/><circle cx="205" cy="62" r="7"/><circle cx="240" cy="82" r="7"/><circle cx="275" cy="115" r="7"/><circle cx="310" cy="150" r="7"/><circle cx="345" cy="176" r="7"/></g>
+    <line class="none s-blue" stroke-width="6" x1="20" y1="92" x2="380" y2="128"/>
+    <text class="sm mute mid" x="210" y="236">Temperature</text>
+  </g>
+  <rect class="card" x="620" y="0" width="580" height="410" rx="14"/>
+  <text class="head" x="652" y="56">Polynomial regression</text>
+  <text class="lab f-orange" x="652" y="90">ADD TEMPERATURE SQUARED</text>
+  <g transform="translate(730 110)">
+    <line class="axis" x1="0" y1="0" x2="0" y2="240"/><line class="axis" x1="0" y1="200" x2="420" y2="200"/>
+    <g class="f-grey"><circle cx="40" cy="160" r="7"/><circle cx="70" cy="120" r="7"/><circle cx="100" cy="90" r="7"/><circle cx="135" cy="60" r="7"/><circle cx="170" cy="50" r="7"/><circle cx="205" cy="62" r="7"/><circle cx="240" cy="82" r="7"/><circle cx="275" cy="115" r="7"/><circle cx="310" cy="150" r="7"/><circle cx="345" cy="176" r="7"/></g>
+    <path class="none s-orange" stroke-width="6" d="M20,190 Q180,-80 350,190"/>
+    <path class="none s-orange dash" stroke-width="5" d="M350,190 Q362,215 372,240"/>
+    <text class="sm f-red end" x="350" y="236" font-weight="700">below zero</text>
+  </g>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+Still linear regression, and it suits a species with a preferred temperature.
+:::
+
+::: notes
+Linear regression is the yardstick that every method in this section must beat on new sites. It gives each input one slope, so it can only rise or fall. Adding the square of temperature as a second input bends the line into a curve with one peak. It is fitted in exactly the same way. But nothing in it knows that a count stops at zero, and beyond the data the curve keeps falling.
+:::
+
+## Polynomial regression finds a peak the line misses {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/04-supervised-learning/linear-and-polynomial-regression/fig-shapes-1.png){data-crop="0.067" fig-alt="Predicted count against temperature. Linear regression falls steadily. Polynomial regression rises to a peak near 7.5 degrees and falls below zero in the warmest water."}
+:::
+:::
+
+::: {.takeaway}
+The curve scores better on new sites, but predicts fewer than zero animals at 12 of 202 test stations.
+:::
+
+::: notes
+On the survey the line gives temperature a single slope of minus 0.33 animals per degree. The curve finds a peak at about 7.5 degrees and predicts new sites better. In the warmest water it predicts a negative count, which no survey can find. The next page fixes that.
+:::
+
+## Logistic regression keeps a probability between 0 and 1 {#logistic-regression .idea data-page="Logistic regression" data-href="../chapters/04-supervised-learning/logistic-regression.html"}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 420" role="img" aria-label="Three steps. A weighted sum of the inputs gives the log-odds, a straight line. An S-shaped curve turns it into a probability between 0 and 1. A threshold turns the probability into yes or no.">
+  <g>
+    <rect class="card" x="0" y="0" width="340" height="410" rx="14"/>
+    <text class="lab f-accent" x="28" y="50">1 WEIGHTED SUM</text>
+    <g transform="translate(40 90)">
+      <line class="axis" x1="0" y1="0" x2="0" y2="220"/><line class="axis" x1="0" y1="220" x2="260" y2="220"/>
+      <line class="none s-blue" stroke-width="6" x1="10" y1="210" x2="250" y2="10"/>
+    </g>
+    <text class="sm" x="28" y="380">The log-odds, any value</text>
+  </g>
+  <line class="wire arrow" x1="350" y1="205" x2="410" y2="205"/>
+  <g transform="translate(420 0)">
+    <rect class="card" x="0" y="0" width="340" height="410" rx="14"/>
+    <text class="lab f-accent" x="28" y="50">2 S-SHAPED CURVE</text>
+    <g transform="translate(40 90)">
+      <line class="axis" x1="0" y1="0" x2="0" y2="220"/><line class="axis" x1="0" y1="220" x2="260" y2="220"/>
+      <line class="grid dash" x1="0" y1="20" x2="260" y2="20"/>
+      <text class="sm mute" x="-28" y="28">1</text><text class="sm mute" x="-28" y="228">0</text>
+      <path class="none s-green" stroke-width="6" d="M5,214 C120,214 140,22 255,22"/>
+    </g>
+    <text class="sm" x="28" y="380">A probability, 0 to 1</text>
+  </g>
+  <line class="wire arrow" x1="770" y1="205" x2="830" y2="205"/>
+  <g transform="translate(840 0)">
+    <rect class="card" x="0" y="0" width="360" height="410" rx="14"/>
+    <text class="lab f-accent" x="28" y="50">3 THRESHOLD</text>
+    <rect class="t-blue" x="40" y="96" width="280" height="96" rx="10"/>
+    <text class="head mid" x="180" y="156">yes</text>
+    <line class="none s-red thick dash" x1="30" y1="206" x2="330" y2="206"/>
+    <text class="sm f-red end" x="330" y="196">0.5</text>
+    <rect class="t-orange" x="40" y="220" width="280" height="96" rx="10"/>
+    <text class="head mid" x="180" y="280">no</text>
+    <text class="sm" x="28" y="380">A choice, not a fact</text>
+  </g>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+The data give the probability. Where to cut it into yes or no is your choice.
+:::
+
+::: notes
+Whether a species is present is a yes or no question, best answered with a probability. Logistic regression fits a weighted sum of the inputs, called the log-odds, which can take any value. An S-shaped curve turns it into a probability that stays between 0 and 1. A threshold then turns the probability into yes or no, and the data cannot choose that threshold for you.
+:::
+
+## The chance of presence rises and falls with temperature {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/04-supervised-learning/logistic-regression/fig-curve-1.png){data-crop="0.067" fig-alt="Predicted probability of presence against temperature, a hump that peaks near 0.85 at about 9 degrees, with training stations where the species was present along the top and absent along the bottom."}
+:::
+:::
+
+::: {.takeaway}
+Calling every station present is already right 75% of the time. Accuracy must beat that.
+:::
+
+::: notes
+With a squared temperature term, logistic regression finds the same preferred temperature as the count models, and its probability never passes 1. Turning the count into present or absent keeps where the species lives and loses how many there are. Most stations have the species, so a model that says present everywhere is right three times in four. Any accuracy has to be compared with that.
+:::
+
+## The threshold trades false alarms for misses {.example}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 420" role="img" aria-label="Predicted probabilities at stations without the species, a grey hump on the left, and with it, a blue hump on the right. A threshold line divides them. Absent stations to the right of it are false alarms. Present stations to the left of it are misses. Raising the threshold gives fewer false alarms and more misses.">
+  <g transform="translate(20 20)">
+    <path class="f-grey" opacity="0.45" d="M40,317 L64,306 L88,290 L112,268 L136,240 L160,209 L184,177 L208,151 L232,134 L250,130 L268,134 L292,151 L316,177 L340,209 L364,240 L388,268 L412,290 L436,306 L460,317 L496,325 L544,329 L600,330 L760,330 L40,330 z"/>
+    <path class="f-blue" opacity="0.35" d="M40,330 L208,328 L256,323 L292,313 L328,294 L364,262 L400,218 L436,168 L472,125 L508,102 L520,100 L544,107 L580,138 L616,185 L652,234 L688,274 L724,301 L760,317 L760,330 z"/>
+    <path class="f-orange" opacity="0.9" d="M400,330 L400,280 L412,290 L424,299 L436,306 L448,312 L460,317 L478,322 L496,325 L520,328 L544,329 L580,330 z"/>
+    <path class="f-red" opacity="0.85" d="M190,330 L208,328 L232,326 L256,323 L280,317 L304,308 L328,294 L352,274 L376,248 L400,218 L400,330 z"/>
+    <line class="axis" x1="40" y1="330" x2="780" y2="330"/>
+    <text class="sm mute" x="40" y="370">probability 0</text><text class="sm mute end" x="780" y="370">1</text>
+    <line class="none s-fg thick" x1="400" y1="60" x2="400" y2="340"/>
+    <text class="sm mid" x="400" y="44" font-weight="700">threshold</text>
+    <text class="sm mute" x="150" y="110">absent</text><text class="sm f-blue" x="600" y="80">present</text>
+  </g>
+  <rect class="card" x="840" y="40" width="360" height="320" rx="14"/>
+  <rect class="f-orange" x="870" y="80" width="26" height="26" rx="4"/><text x="910" y="102">False alarms</text>
+  <rect class="f-red" x="870" y="140" width="26" height="26" rx="4"/><text x="910" y="162">Misses</text>
+  <text class="sm" x="870" y="240">Move the line right</text>
+  <text class="sm mute" x="870" y="276">fewer false alarms</text>
+  <text class="sm mute" x="870" y="308">more misses</text>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+Choose the threshold from what each mistake costs.
+:::
+
+::: notes
+Stations without the species mostly get low probabilities and stations with it mostly get high ones, but the two overlap. Wherever the threshold sits, some absent stations are called present, the false alarms, and some present stations are called absent, the misses. Moving the threshold trades one for the other. Which trade is right depends on what each mistake costs, for example a missed protected species against a wasted survey visit.
+:::
+
+## Key points {.closing}
+
+::: {.closing}
+::: {.points}
+- Linear regression is the yardstick. A squared input lets it find a preferred temperature.
+- Logistic regression gives the probability of a presence, and you choose the threshold.
+:::
+
+::: {.more}
+The full section, with code in R and Python, is on the [course site](../chapters/04-supervised-learning/index.html).
+:::
+:::

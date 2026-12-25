@@ -1,0 +1,155 @@
+project:
+  type: website
+  output-dir: _site
+  # Pulls the R and Python out of every page into runnable scripts and zips them,
+  # so the downloads cannot drift from the pages they came from. It runs *before*
+  # the pages so the links to it resolve. See tools/README.md.
+  pre-render:
+    - tools/extract-code.py
+    # Copies the plots the slide decks show from _freeze/ into slides/figures/.
+    - tools/slide-figures.py
+  resources:
+    - downloads/
+
+website:
+  title: "Fundamentals of Machine Learning in Marine Science"
+  description: "A three-day introduction to machine learning for marine researchers, with worked examples in R and Python."
+  site-url: https://hi-digital-ml-ai.github.io/marine-ml-fundamentals/
+  repo-url: https://github.com/hi-digital-ml-ai/marine-ml-fundamentals
+  search: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: chapters/index.qmd
+        text: Course
+      - href: slides.qmd
+        text: Slides
+    right:
+      - icon: github
+        href: https://github.com/hi-digital-ml-ai/marine-ml-fundamentals
+        aria-label: "Source on GitHub"
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - href: index.qmd
+        text: Welcome
+      - section: "Day 1"
+        contents:
+          - section: "1 · Introduction"
+            href: chapters/01-introduction/index.qmd
+            contents:
+              - href: chapters/01-introduction/types-of-learning.qmd
+                text: "Types of learning"
+              - href: chapters/01-introduction/applications-in-marine-science.qmd
+                text: "Applications in marine science"
+          - section: "2 · Tools"
+            href: chapters/02-tools/index.qmd
+            contents:
+              - href: chapters/02-tools/r-with-tidymodels.qmd
+                text: "R with tidymodels"
+              - href: chapters/02-tools/python-with-scikit-learn.qmd
+                text: "Python with scikit-learn"
+          - section: "3 · Marine data"
+            href: chapters/03-marine-data/index.qmd
+            contents:
+              - href: chapters/03-marine-data/the-coastal-survey.qmd
+                text: "The coastal survey"
+              - href: chapters/03-marine-data/marine-data-types.qmd
+                text: "Kinds of marine data"
+              - href: chapters/03-marine-data/exploring-and-cleaning.qmd
+                text: "Exploring and cleaning the data"
+          - section: "4 · Supervised learning"
+            href: chapters/04-supervised-learning/index.qmd
+            contents:
+              - href: chapters/04-supervised-learning/linear-and-polynomial-regression.qmd
+                text: "Linear regression"
+              - href: chapters/04-supervised-learning/logistic-regression.qmd
+                text: "Logistic regression"
+              # New page: uncomment when it is written (.claude/plan.md, step 5).
+              # - href: chapters/04-supervised-learning/support-vector-machines.qmd
+              #   text: "Support vector machines"
+      - section: "Day 2"
+        contents:
+          - section: "5 · Decision trees"
+            href: chapters/05-decision-trees/index.qmd
+            contents:
+              - href: chapters/05-decision-trees/decision-trees.qmd
+                text: "Decision trees"
+              - href: chapters/05-decision-trees/forests-and-boosting.qmd
+                text: "Random forests and boosting"
+              # New page: uncomment when it is written (.claude/plan.md, step 5).
+              # - href: chapters/05-decision-trees/xgboost.qmd
+              #   text: "XGBoost"
+          - section: "6 · How algorithms learn"
+            href: chapters/06-how-algorithms-learn/index.qmd
+            contents:
+              - href: chapters/06-how-algorithms-learn/loss-functions.qmd
+                text: "Loss functions"
+              - href: chapters/06-how-algorithms-learn/parameter-estimation.qmd
+                text: "Finding the parameters"
+              - href: chapters/06-how-algorithms-learn/gradient-descent.qmd
+                text: "Gradient descent"
+      - section: "Day 3"
+        contents:
+          - section: "7 · Neural networks"
+            href: chapters/07-neural-networks/index.qmd
+            contents:
+              - href: chapters/07-neural-networks/what-a-network-is.qmd
+                text: "Neurons, layers and activations"
+              - href: chapters/07-neural-networks/forward-and-backward.qmd
+                text: "Forward propagation and backpropagation"
+              - href: chapters/07-neural-networks/training-a-network.qmd
+                text: "Training a network"
+              - href: chapters/07-neural-networks/autoencoders.qmd
+                text: "Autoencoders"
+      - section: "More"
+        contents:
+          - href: glossary.qmd
+            text: Glossary
+          - href: chapters/index.qmd
+            text: All pages
+          - href: slides.qmd
+            text: Slides
+  page-footer:
+    left: "Fundamentals of Machine Learning in Marine Science"
+    right: "Built with [Quarto](https://quarto.org) and [tidymodels](https://www.tidymodels.org)"
+
+format:
+  html:
+    theme: [cosmo, styles.scss]
+    page-layout: full
+    grid:
+      sidebar-width: 300px
+      body-width: 1250px
+      margin-width: 250px
+      gutter-width: 1.6rem
+    toc: true
+    toc-depth: 3          # 2 trips a Quarto 1.9.38 bug: the list renders
+    toc-title: "On this page"   # as <ul class="collapse"> and never unhides.
+    code-copy: true
+    code-overflow: wrap
+    code-link: true
+    fig-align: center
+    df-print: kable
+
+# Adds the "Code from this page" line to every page that has code.
+filters:
+  - tools/code-downloads.lua
+
+shortcodes:
+  - tools/glossary.lua
+
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 200
+    fig-width: 7
+    fig-height: 4.5
+    comment: "#>"

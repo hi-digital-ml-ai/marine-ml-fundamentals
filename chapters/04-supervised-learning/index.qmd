@@ -1,0 +1,52 @@
+---
+title: "4 · Supervised learning"
+description: "Predicting a count and predicting a presence, one method per page."
+categories: [supervised, regression, classification]
+listing:
+  id: pages
+  # Each card takes its title from the page and gives it one sentence here.
+  contents:
+    - path: linear-and-polynomial-regression.qmd
+      description: "Linear regression is the yardstick every later method must beat, and one squared input lets it follow a curve."
+    - path: logistic-regression.qmd
+      description: "Logistic regression predicts the probability that a species is present, and turning it into yes or no needs a threshold you choose."
+  type: grid
+  grid-columns: 3
+  sort: "order"
+  fields: [title, description]
+toc: false
+---
+
+## Overview
+
+Supervised learning learns from examples where the answer is already known, such as
+hauls where the catch was recorded or images where a specialist named the species, and
+then predicts the answer where it is unknown. Most marine work needs this family of
+methods. This section predicts how many animals a station holds with linear regression,
+then whether the species is there at all.
+
+## Lecture notes
+
+[Summary slides](../../slides/04-supervised-learning.qmd) cover each page of the
+section, with speaker notes.
+
+## Pages in this section
+
+::: {#pages}
+:::
+
+## Further resources
+
+**Documentation**
+
+- [Build a model](https://www.tidymodels.org/start/models/), tidymodels. One model specification, several engines.
+- [Search parsnip models](https://www.tidymodels.org/find/parsnip/), tidymodels. Which methods have a `parsnip` interface and what each engine needs.
+- [Supervised learning](https://scikit-learn.org/stable/supervised_learning.html), scikit-learn user guide. The whole menu, with [linear models](https://scikit-learn.org/stable/modules/linear_model.html) and [ensembles](https://scikit-learn.org/stable/modules/ensemble.html) as the two that matter here.
+
+**Video**
+
+::: {.video-list}
+- [![](../../img/video/yIYKR4sgzI8.jpg){.video-thumb fig-alt="StatQuest: Logistic Regression, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=yIYKR4sgzI8)
+
+  [StatQuest: Logistic Regression](https://www.youtube.com/watch?v=yIYKR4sgzI8), StatQuest with Josh Starmer.
+:::

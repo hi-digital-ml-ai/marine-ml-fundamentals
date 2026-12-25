@@ -1,0 +1,65 @@
+---
+title: "Fundamentals of Machine Learning in Marine Science"
+description: "A three-day course for marine researchers who are new to machine learning."
+toc: false
+---
+
+Machine learning has become hard to avoid in marine science. It is used to map habitats,
+identify species from images and sound, fill gaps in patchy time series, and predict
+where animals will be next season. This course explains the ideas and methods behind
+that work in plain English, and shows each one running on marine data.
+
+## The intended reader
+
+You work in marine science (ecology, oceanography, fisheries, genomics, acoustics) and
+you know your own data and your own field well. No prior machine-learning experience is
+assumed. Some familiarity with R or Python helps, but every example is written to be
+readable without it.
+
+## Three days, seven sections
+
+### Day 1
+
+| | Section | What it answers |
+| --- | --- | --- |
+| 1 | [Introduction to machine learning in marine science](chapters/01-introduction/index.qmd) | What is machine learning, and what can it do for marine science? |
+| 2 | [Tools: R and Python](chapters/02-tools/index.qmd) | Which steps does every model go through, in R and in Python? |
+| 3 | [Marine data](chapters/03-marine-data/index.qmd) | What does marine data hold, and how do I clean it? |
+| 4 | [Supervised learning](chapters/04-supervised-learning/index.qmd) | How do I predict a count, or whether a species is present? |
+
+### Day 2
+
+| | Section | What it answers |
+| --- | --- | --- |
+| 5 | [Decision trees](chapters/05-decision-trees/index.qmd) | What do trees do that a line cannot, and why use many of them? |
+| 6 | [How machine-learning algorithms learn](chapters/06-how-algorithms-learn/index.qmd) | What is happening when a model "fits"? |
+
+### Day 3
+
+| | Section | What it answers |
+| --- | --- | --- |
+| 7 | [Neural networks](chapters/07-neural-networks/index.qmd) | What is a neural network made of, and how does it learn? |
+
+Each section explains an idea first, then shows it working on marine data. Its pages
+build on each other, so read them in order.
+
+## Running the code yourself
+
+Every page with code offers it at the top, as an R script and a Python script. Both are
+generated from the page on each build, so what you download is the code that produced
+what you just read.
+
+[Download the whole course as a zip](downloads/marine-ml-fundamentals-code.zip) and you also
+get the datasets and the shared helpers the scripts load, so they run as they stand:
+
+```sh
+unzip marine-ml-fundamentals-code.zip
+cd marine-ml-fundamentals-code
+Rscript code/05-decision-trees/decision-trees.R
+python code/05-decision-trees/decision-trees.py
+```
+
+The survey data is simulated on purpose. Because the generating process is known, you
+can check whether a model recovers it; see `data/README.md` for what is built in. R and
+Python will not print identical numbers, because their random splits come from different
+generators.

@@ -1,0 +1,37 @@
+---
+title: "2 · Tools: R and Python"
+description: "The same seven steps in R with tidymodels and in Python with scikit-learn."
+categories: [toolkit]
+listing:
+  id: pages
+  # Each card takes its title from the page and gives it one sentence here.
+  contents:
+    - path: r-with-tidymodels.qmd
+      description: "One model fitted from start to finish in tidymodels, with each step explained."
+    - path: python-with-scikit-learn.qmd
+      description: "The same steps in scikit-learn, and the few defaults that differ from R."
+  type: grid
+  grid-columns: 3
+  sort: "order"
+  fields: [title, description]
+toc: false
+---
+
+## Overview
+
+Every model in the course is fitted in the same few steps: hold back a test set, prepare
+the inputs, name the model, fit it, predict and score the predictions. This section runs
+the steps once in each language and explains every line. Read the page for the language
+you use; the other one is there for comparison.
+
+## Pages in this section
+
+::: {#pages}
+:::
+
+## Further resources
+
+**Documentation**
+
+- [Get Started](https://www.tidymodels.org/start/), tidymodels. Five short articles that build one model from scratch, in the order this course uses.
+- [Getting started](https://scikit-learn.org/stable/getting_started.html), scikit-learn. The same ground in one page, for readers who work in Python.

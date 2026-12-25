@@ -1,0 +1,154 @@
+---
+title: "Decision trees"
+subtitle: "One tree, then many"
+description: "Decision trees, random forests and boosting."
+order: 5
+title-slide-attributes:
+  data-kicker: "Fundamentals of Machine Learning in Marine Science · Section 5"
+  data-section-href: "../chapters/05-decision-trees/index.html"
+  data-note: "Every example uses one simulated coastal survey. The numbers are not results about a real species."
+---
+
+## In this section {#contents}
+
+::: {.tiles data-auto=""}
+:::
+
+## A tree predicts by asking yes or no questions {#decision-trees .idea data-page="Decision trees" data-href="../chapters/05-decision-trees/decision-trees.html"}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 420" role="img" aria-label="A decision tree from the survey. The first question is whether chlorophyll is below 5.7. If yes, is temperature below 6.4, giving an average count of 1.5 if yes and 4.4 if no. If no, is depth below 12 metres, giving 3 if yes and 19 if no. Beside it, the tree's predictions change in steps and stay level beyond the data.">
+  <rect class="card" x="280" y="0" width="300" height="70" rx="12" style="stroke: var(--accent)"/>
+  <text class="mid" x="430" y="44">Chlorophyll below 5.7</text>
+  <rect class="card" x="40" y="150" width="300" height="70" rx="12"/>
+  <text class="mid" x="190" y="194">Temperature below 6.4</text>
+  <rect class="card" x="520" y="150" width="300" height="70" rx="12"/>
+  <text class="mid" x="670" y="194">Depth below 12 m</text>
+  <line class="wire" x1="380" y1="72" x2="220" y2="148"/><line class="wire" x1="480" y1="72" x2="640" y2="148"/>
+  <text class="sm f-green" x="262" y="114" font-weight="700">yes</text><text class="sm f-red" x="580" y="114" font-weight="700">no</text>
+  <g class="sm">
+    <line class="wire" x1="140" y1="222" x2="90" y2="298"/><line class="wire" x1="240" y1="222" x2="290" y2="298"/>
+    <line class="wire" x1="620" y1="222" x2="570" y2="298"/><line class="wire" x1="720" y1="222" x2="770" y2="298"/>
+    <text class="f-green" x="88" y="262" font-weight="700">yes</text><text class="f-red" x="272" y="262" font-weight="700">no</text>
+    <text class="f-green" x="568" y="262" font-weight="700">yes</text><text class="f-red" x="752" y="262" font-weight="700">no</text>
+  </g>
+  <g>
+    <circle class="t-blue s-blue" stroke-width="3" cx="90" cy="340" r="42"/><text class="head mid" x="90" y="351">1.5</text>
+    <circle class="t-blue s-blue" stroke-width="3" cx="290" cy="340" r="42"/><text class="head mid" x="290" y="351">4.4</text>
+    <circle class="t-blue s-blue" stroke-width="3" cx="570" cy="340" r="42"/><text class="head mid" x="570" y="351">3</text>
+    <circle class="t-blue s-blue" stroke-width="3" cx="770" cy="340" r="42"/><text class="head mid" x="770" y="351">19</text>
+  </g>
+  <text class="sm mute" x="40" y="412">Each leaf predicts the average count of its training stations</text>
+  <g transform="translate(900 60)">
+    <rect class="card" x="0" y="0" width="300" height="300" rx="14"/>
+    <line class="axis" x1="30" y1="40" x2="30" y2="250"/><line class="axis" x1="30" y1="250" x2="280" y2="250"/>
+    <rect class="t-orange" x="210" y="40" width="70" height="210"/>
+    <path class="none s-orange" stroke-width="6" d="M30,200 L95,200 L95,110 L160,110 L160,160 L280,160"/>
+    <text class="sm mute" x="44" y="284">steps, level beyond</text>
+  </g>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+A short tree reads like an identification key.
+:::
+
+::: notes
+A decision tree asks one yes or no question at a time, each chosen as the best split at that step. Every station ends up in a leaf, and the leaf predicts the average count of the training stations that reached it. This is the top of the tree the survey grew. Its predictions change in steps, and beyond the last split they stay level.
+:::
+
+## Deeper trees fit their own stations better, new sites worse {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/05-decision-trees/decision-trees/fig-depth-1.png){data-crop="0.071" fig-alt="RMSE against tree depth. On the fitting stations the error falls steadily as the tree deepens. On the validation sites it is lowest at depth 5 and rises after that."}
+:::
+:::
+
+::: {.takeaway}
+Depth 5 wins on validation sites. Still, one tree lost to the plain average on new sites.
+:::
+
+::: notes
+Each extra level of questions fits the training stations more closely, and past a point it fits their noise. The validation sites choose the depth, here five. On the test sites that tree still predicted worse than simply using the average count, and well behind Poisson regression. A single tree is easy to read, but rarely the best predictor.
+:::
+
+## Many trees are steadier than one {#forests-and-boosting .idea data-page="Random forests and boosting" data-href="../chapters/05-decision-trees/forests-and-boosting.html"}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 420" role="img" aria-label="Two ways to combine trees. A random forest grows many trees side by side, each on a resampled set of stations, and averages them. Boosting adds small trees one after another, each fitted to the errors left by those before it.">
+  <rect class="card" x="0" y="0" width="580" height="410" rx="14"/>
+  <text class="head" x="32" y="56">Random forest</text>
+  <text class="lab f-green" x="32" y="90">SIDE BY SIDE, THEN AVERAGE</text>
+  <g transform="translate(50 130)">
+    <g transform="translate(0 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g><g transform="translate(90 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g><g transform="translate(180 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g><g transform="translate(270 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g><g transform="translate(360 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g>
+    <line class="wire arrow" x1="30" y1="70" x2="215" y2="150"/><line class="wire arrow" x1="120" y1="70" x2="222" y2="146"/><line class="wire arrow" x1="210" y1="70" x2="230" y2="144"/><line class="wire arrow" x1="300" y1="70" x2="238" y2="146"/><line class="wire arrow" x1="390" y1="70" x2="245" y2="150"/>
+    <rect class="t-green s-green" stroke-width="3" x="160" y="160" width="140" height="56" rx="10"/>
+    <text class="mid" x="230" y="197">Average</text>
+  </g>
+  <text class="sm mute" x="32" y="390">Each tree sees a resampled survey</text>
+
+  <rect class="card" x="620" y="0" width="580" height="410" rx="14"/>
+  <text class="head" x="652" y="56">Boosting</text>
+  <text class="lab f-orange" x="652" y="90">ONE AFTER ANOTHER</text>
+  <g transform="translate(660 150)">
+    <g transform="translate(0 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g>
+    <text class="head" x="78" y="40">+</text>
+    <g transform="translate(110 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g>
+    <text class="head" x="188" y="40">+</text>
+    <g transform="translate(220 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g>
+    <text class="head" x="298" y="40">+</text>
+    <g transform="translate(330 0)"><line class="wire" x1="30" y1="10" x2="12" y2="40"/><line class="wire" x1="30" y1="10" x2="48" y2="40"/><circle class="f-green" cx="30" cy="10" r="9"/><circle class="f-green" cx="12" cy="42" r="8"/><circle class="f-green" cx="48" cy="42" r="8"/></g>
+    <text class="head" x="408" y="40">. . .</text>
+    <path class="wire arrow" d="M70,90 C110,130 160,130 180,90"/>
+    <path class="wire arrow" d="M180,90 C220,130 270,130 290,90"/>
+    <path class="wire arrow" d="M290,90 C330,130 380,130 400,90"/>
+  </g>
+  <text class="sm" x="652" y="330">Each new tree fixes what</text>
+  <text class="sm" x="652" y="362">the others missed</text>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+Resampling the survey moved one tree's first threshold from 2.6 to 12.6. Averages smooth that out.
+:::
+
+::: notes
+One tree changes a lot with a slightly different sample of stations. Resampling the survey kept the first question about chlorophyll but moved its threshold from 2.6 to 12.6. A random forest grows many trees, each on a resampled survey and choosing among a few random inputs at each question, and averages them. Boosting instead adds small trees one after another, each fitted to the errors the others left, and scaled down so that no single tree takes over.
+:::
+
+## More trees steady a forest but overfit boosting {.example}
+
+::: {.plot .short}
+::: {.card}
+::: {.panel-labels}
+[Random forest]{} [Boosting]{}
+:::
+![](figures/05-decision-trees/forests-and-boosting/fig-trees-1.png){data-crop="0.093" fig-alt="RMSE against the number of trees on a log scale. For the forest both errors fall and level off. For boosting the error on the fitting stations keeps falling towards zero while the validation error turns up after about 200 trees."}
+:::
+:::
+
+::: {.takeaway}
+Adding trees never hurts a forest. Too many trees let boosting fit the noise.
+:::
+
+::: notes
+For the random forest, more trees steady the average, and after a few dozen they stop helping, but never hurt. Boosting keeps fitting its training stations ever more closely, and past a point the validation error rises, so its number of trees is chosen on validation sites. On the test sites both beat the single tree, the forest by most, and neither beat Poisson regression.
+:::
+
+## Key points {.closing}
+
+::: {.closing}
+::: {.points}
+- A tree assumes no shape, and its depth is chosen on new sites.
+- Forests and boosting are steadier than a single tree.
+:::
+
+::: {.more}
+The full section, with code in R and Python, is on the [course site](../chapters/05-decision-trees/index.html).
+:::
+:::

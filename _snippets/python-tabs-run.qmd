@@ -1,0 +1,13 @@
+::: {.callout-note collapse="true"}
+## About the Python tabs
+Every code block on this page has an **R** and a **Python** tab, and picking one
+switches the whole page. Both run when the site is built, and each tab shows its own
+output, figures included. The Python tab is the scikit-learn equivalent of the R, and
+it draws its figures with matplotlib, so they look like the R figures without being
+copies of them. The text of the page quotes the R results.
+
+Expect the **numbers to differ slightly** where randomness is involved: R and Python
+draw their random splits from different generators, so the split is not the same one.
+The conclusions are usually the same, but where two results are close, the Python
+tab can put them the other way round.
+:::

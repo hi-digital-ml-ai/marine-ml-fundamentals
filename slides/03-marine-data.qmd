@@ -1,0 +1,256 @@
+---
+title: "Marine data"
+subtitle: "Taking a raw survey to a clean table, without fooling yourself"
+description: "The coastal survey, kinds of data, exploring and cleaning."
+order: 3
+title-slide-attributes:
+  data-kicker: "Fundamentals of Machine Learning in Marine Science · Section 3"
+  data-section-href: "../chapters/03-marine-data/index.html"
+  data-note: "Every example uses one simulated coastal survey. The numbers are not results about a real species."
+---
+
+## In this section {#contents}
+
+::: {.tiles data-auto=""}
+:::
+
+## One station is one visit {#the-coastal-survey .idea data-page="The coastal survey" data-href="../chapters/03-marine-data/the-coastal-survey.html"}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 430" role="img" aria-label="A ship at the surface records where and when. An instrument lowered through the water measures temperature, salinity and depth. The seabed is described, and a sample from it gives the count of the species. All of it becomes one row of the table.">
+  <rect class="t-blue" x="0" y="70" width="640" height="300"/>
+  <rect class="f-grey" x="0" y="370" width="640" height="50" opacity="0.6"/>
+  <path class="f-fg" d="M120,70 L300,70 L280,96 L140,96 z"/>
+  <rect class="f-fg" x="190" y="40" width="50" height="30"/>
+  <line class="wire" x1="250" y1="80" x2="250" y2="250"/>
+  <rect class="f-orange" x="236" y="250" width="28" height="56" rx="6"/>
+  <line class="wire" x1="420" y1="70" x2="420" y2="350"/>
+  <path class="f-accent" d="M392,350 L448,350 L438,380 L402,380 z"/>
+  <text class="sm" x="320" y="34">Where and when</text>
+  <text class="sm" x="40" y="196">Temperature</text><text class="sm" x="40" y="230">Salinity</text><text class="sm" x="40" y="264">Depth</text>
+  <text class="sm" x="460" y="320">Seabed sample</text>
+  <text class="sm" x="460" y="352">and its count</text>
+  <line class="wire arrow" x1="660" y1="220" x2="720" y2="220"/>
+  <rect class="card" x="740" y="80" width="460" height="290" rx="14"/>
+  <text class="lab mute" x="770" y="122">ONE ROW OF THE TABLE</text>
+  <g class="sm">
+    <text x="770" y="170">Position and date</text>
+    <text x="770" y="212">Temperature, salinity, depth</text>
+    <text x="770" y="254">Seabed type</text>
+    <text x="770" y="296" font-weight="700" class="f-red">Count of the species</text>
+  </g>
+  <text class="sm mute" x="770" y="346">800 rows like this</text>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+Most pages predict the count, or whether the species is present, from the other columns.
+:::
+
+::: notes
+Every example in the course uses one simulated survey of a coastal shelf. At each station a ship records its position and the date, lowers an instrument that measures the water, describes the seabed and takes a sample that gives the count of one seabed species. One visit is one row of the table. The column we predict is the outcome, and the columns we predict it from are the inputs.
+:::
+
+## Deeper water is colder and saltier {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/03-marine-data/the-coastal-survey/fig-depth-1.png){fig-alt="Two scatter plots against depth. Temperature falls with depth and salinity rises with it."}
+:::
+:::
+
+::: {.takeaway}
+Depth, temperature and salinity move together, so they partly carry the same information.
+:::
+
+::: notes
+The shelf deepens offshore, and deeper water is colder and saltier. A model given all three columns is partly given the same information three times. That matters later, when we ask which input a model relies on.
+:::
+
+## 800 rows come from only 160 sites {.example}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 400" role="img" aria-label="Rows of the table drawn as small squares, grouped by site. Each site is a column of about five squares of one colour, so 800 rows come from 160 sites.">
+  <g transform="translate(20 20)">
+    <g class="f-blue"><rect x="0" y="0" width="40" height="40" rx="6"/><rect x="0" y="50" width="40" height="40" rx="6"/><rect x="0" y="100" width="40" height="40" rx="6"/><rect x="0" y="150" width="40" height="40" rx="6"/><rect x="0" y="200" width="40" height="40" rx="6"/></g>
+    <g class="f-green"><rect x="60" y="0" width="40" height="40" rx="6"/><rect x="60" y="50" width="40" height="40" rx="6"/><rect x="60" y="100" width="40" height="40" rx="6"/><rect x="60" y="150" width="40" height="40" rx="6"/><rect x="60" y="200" width="40" height="40" rx="6"/></g>
+    <g class="f-orange"><rect x="120" y="0" width="40" height="40" rx="6"/><rect x="120" y="50" width="40" height="40" rx="6"/><rect x="120" y="100" width="40" height="40" rx="6"/><rect x="120" y="150" width="40" height="40" rx="6"/><rect x="120" y="200" width="40" height="40" rx="6"/></g>
+    <g class="f-purple"><rect x="180" y="0" width="40" height="40" rx="6"/><rect x="180" y="50" width="40" height="40" rx="6"/><rect x="180" y="100" width="40" height="40" rx="6"/><rect x="180" y="150" width="40" height="40" rx="6"/><rect x="180" y="200" width="40" height="40" rx="6"/></g>
+    <g class="f-red"><rect x="240" y="0" width="40" height="40" rx="6"/><rect x="240" y="50" width="40" height="40" rx="6"/><rect x="240" y="100" width="40" height="40" rx="6"/><rect x="240" y="150" width="40" height="40" rx="6"/><rect x="240" y="200" width="40" height="40" rx="6"/></g>
+    <g class="f-grey"><rect x="300" y="0" width="40" height="40" rx="6"/><rect x="300" y="50" width="40" height="40" rx="6"/><rect x="300" y="100" width="40" height="40" rx="6"/><rect x="300" y="150" width="40" height="40" rx="6"/><rect x="300" y="200" width="40" height="40" rx="6"/></g>
+    <text class="big mute" x="370" y="135">. . .</text>
+    <text class="sm mute mid" x="170" y="290">each colour is one site</text>
+  </g>
+  <rect class="card" x="560" y="10" width="640" height="300" rx="14"/>
+  <text class="big" x="600" y="90">800 rows</text>
+  <text class="big f-accent" x="600" y="160">160 sites</text>
+  <text x="600" y="220">About five visits to each site</text>
+  <text class="sm mute" x="600" y="270">Visits to one site are alike, so they are not new evidence</text>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+The table holds far fewer independent observations than rows. Keep each site's rows together.
+:::
+
+::: notes
+The survey returns to fixed sites. Two visits to the same site share its depth, its seabed and much of its water, so the second visit tells the model little that is new. The table looks like 800 observations, but much of it repeats 160 places. Every split in the course keeps a site's rows together for this reason.
+:::
+
+## Marine data holds seven kinds of variable {#marine-data-types .idea data-page="Kinds of marine data" data-href="../chapters/03-marine-data/marine-data-types.html"}
+
+```{=html}
+<div class="visual tall">
+<svg viewBox="0 0 1200 460" role="img" aria-label="Seven tiles, each a kind of variable and what it needs. Continuous needs scaling. Categorical needs encoding. Circular needs sine and cosine. Temporal needs a known date format. Spatial needs splits by area. Profile needs one summary per cast. Compositional needs log-ratios.">
+  <g class="tile">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <line class="axis" x1="30" y1="70" x2="250" y2="70"/><circle class="f-blue" cx="90" cy="70" r="10"/><circle class="f-blue" cx="170" cy="70" r="10"/>
+    <text class="head" x="28" y="140">Continuous</text>
+    <text class="sm mute" x="28" y="180">Needs scaling</text>
+  </g>
+  <g transform="translate(306 0)">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <rect class="t-orange s-orange" stroke-width="2" x="28" y="50" width="70" height="40" rx="20"/><rect class="t-green s-green" stroke-width="2" x="108" y="50" width="70" height="40" rx="20"/><rect class="t-blue s-blue" stroke-width="2" x="188" y="50" width="70" height="40" rx="20"/>
+    <text class="head" x="28" y="140">Categorical</text>
+    <text class="sm mute" x="28" y="180">Needs encoding</text>
+  </g>
+  <g transform="translate(612 0)">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <circle class="none s-muted" stroke-width="3" cx="70" cy="70" r="38"/><circle class="f-blue" cx="70" cy="32" r="9"/><circle class="f-blue" cx="103" cy="51" r="9"/><circle class="f-blue" cx="37" cy="51" r="9"/>
+    <text class="head" x="28" y="140">Circular</text>
+    <text class="sm mute" x="28" y="180">Needs sine and cosine</text>
+  </g>
+  <g transform="translate(918 0)">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <rect class="panel" x="28" y="36" width="90" height="72" rx="8"/><rect class="f-accent" x="28" y="36" width="90" height="20" rx="4"/>
+    <text class="sm" x="140" y="84">03/04</text>
+    <text class="head" x="28" y="140">Temporal</text>
+    <text class="sm mute" x="28" y="180">Needs a known date format</text>
+  </g>
+  <g transform="translate(150 245)">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <path class="f-accent" d="M70,96 C50,66 40,56 40,44 a30,30 0 0 1 60,0 c0,12 -10,22 -30,52 z"/><circle class="f-bg" cx="70" cy="44" r="10"/>
+    <text class="head" x="28" y="140">Spatial</text>
+    <text class="sm mute" x="28" y="180">Needs splits by area</text>
+  </g>
+  <g transform="translate(459 245)">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <polyline class="none s-blue" stroke-width="4" points="40,26 60,40 64,58 90,74 96,100"/>
+    <line class="axis" x1="30" y1="20" x2="30" y2="104"/>
+    <text class="head" x="28" y="140">Profile</text>
+    <text class="sm mute" x="28" y="180">Needs one summary per cast</text>
+  </g>
+  <g transform="translate(768 245)">
+    <rect class="card" x="0" y="0" width="282" height="215" rx="14"/>
+    <rect class="f-blue" x="28" y="50" width="110" height="40"/><rect class="f-green" x="138" y="50" width="60" height="40"/><rect class="f-orange" x="198" y="50" width="54" height="40"/>
+    <text class="head" x="28" y="140">Compositional</text>
+    <text class="sm mute" x="28" y="180">Needs log-ratios</text>
+  </g>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+A model does arithmetic on whatever it is given. A column of numbers is not always a quantity.
+:::
+
+::: notes
+A model sees only numbers. Some columns are quantities, such as temperature. Others only look like numbers, such as a vessel code or a month. Each kind needs its own preparation. Categories become columns of zeros and ones, cycles go on a circle, dates need a known format, positions decide how the data can be split, a profile down the water becomes one summary per cast, and shares that add up to one need log-ratios.
+:::
+
+## Cycles belong on a circle {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/03-marine-data/marine-data-types/fig-circular-1.png){fig-alt="Left, twelve months on a number line, with December and January at opposite ends, eleven apart. Right, the same months on a circle, where December and January are neighbours."}
+:::
+:::
+
+::: {.takeaway}
+In the sea, December and January are neighbours. Sine and cosine keep them that way.
+:::
+
+::: notes
+Coded as the numbers 1 to 12, December is eleven months away from January, and a model treats it so. Placing the months on a circle, using the sine and cosine of the month, keeps winter together. The same holds for bearings, tidal phase and time of day.
+:::
+
+## Check the data in a fixed order {#exploring-and-cleaning .idea data-page="Exploring and cleaning the data" data-href="../chapters/03-marine-data/exploring-and-cleaning.html"}
+
+```{=html}
+<div class="visual">
+<svg viewBox="0 0 1200 420" role="img" aria-label="Seven checks in order, cheapest first. Shape and types, missing values, one column, every category, two columns, the outcome, and by group. The last, comparing groups such as vessels, is the one that finds a faulty instrument.">
+  <g class="sm">
+    <g><rect class="card" x="0" y="20" width="150" height="190" rx="14"/><circle class="f-accent" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">1</text><text x="20" y="130">Shape</text><text x="20" y="162">and types</text></g>
+    <g transform="translate(172 0)"><rect class="card" x="0" y="20" width="150" height="190" rx="14"/><circle class="f-accent" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">2</text><text x="20" y="130">Missing</text><text x="20" y="162">values</text></g>
+    <g transform="translate(344 0)"><rect class="card" x="0" y="20" width="150" height="190" rx="14"/><circle class="f-accent" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">3</text><text x="20" y="130">One column</text><text x="20" y="162">at a time</text></g>
+    <g transform="translate(516 0)"><rect class="card" x="0" y="20" width="150" height="190" rx="14"/><circle class="f-accent" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">4</text><text x="20" y="130">Every</text><text x="20" y="162">category</text></g>
+    <g transform="translate(688 0)"><rect class="card" x="0" y="20" width="150" height="190" rx="14"/><circle class="f-accent" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">5</text><text x="20" y="130">Two columns</text><text x="20" y="162">together</text></g>
+    <g transform="translate(860 0)"><rect class="card" x="0" y="20" width="150" height="190" rx="14"/><circle class="f-accent" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">6</text><text x="20" y="130">The</text><text x="20" y="162">outcome</text></g>
+    <g transform="translate(1032 0)"><rect class="t-orange s-orange" stroke-width="3" x="0" y="20" width="168" height="190" rx="14"/><circle class="f-orange" cx="40" cy="60" r="22"/><text class="mid f-bg" x="40" y="69" font-weight="700">7</text><text x="20" y="130" font-weight="700">By group</text><text x="20" y="162">vessel, year</text></g>
+  </g>
+  <line class="wire arrow" x1="20" y1="250" x2="1180" y2="250"/>
+  <text class="sm mute" x="20" y="290">cheapest first</text>
+  <rect class="card" x="640" y="300" width="560" height="110" rx="14"/>
+  <text x="670" y="345" font-weight="700">Most often skipped</text>
+  <text class="sm mute" x="670" y="385">and the one that finds a faulty instrument</text>
+</svg>
+</div>
+```
+
+::: {.takeaway}
+A model will not tell you the data are wrong. The output of a first look is a list of decisions.
+:::
+
+::: notes
+A model fits whatever it is given and never complains. So a first look at new data is a search for problems, in a fixed order from cheap to costly. The last step, comparing groups such as vessels, observers or years, is the one most often skipped, and the one that finds an instrument that reads too high on one ship.
+:::
+
+## Two problems a model would never report {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/03-marine-data/exploring-and-cleaning/fig-damage-1.png){fig-alt="Left, salinity values, with almost all near 34 and a separate bar of 25 rows at minus 999. Right, the share of missing chlorophyll by season, 19 percent in winter and 4 percent or less in the other seasons."}
+:::
+:::
+
+::: {.takeaway}
+A salinity of −999 is a missing value in disguise. Chlorophyll goes missing mostly in winter.
+:::
+
+::: notes
+The range of a column finds values that cannot be real. Here 25 salinities of minus 999 are a code for missing, and a model would read them as extremely fresh water. The pattern of missing values matters as much as their number. Chlorophyll is missing at one winter station in five, so whatever we do about it will change winter more than any other season.
+:::
+
+## Dropping incomplete rows deletes winter {.example}
+
+::: {.plot}
+::: {.card}
+![](figures/03-marine-data/exploring-and-cleaning/fig-deletion-1.png){fig-alt="Stations per season before and after dropping rows with a missing value. Autumn falls from 199 to 187, spring from 207 to 197, summer from 195 to 177 and winter from 199 to 159."}
+:::
+:::
+
+::: {.takeaway}
+Ask why a value is missing before choosing the fix.
+:::
+
+::: notes
+Many tools drop every row with a missing value without saying so. In the survey that removes 40 winter stations and far fewer from any other season, so the data become less wintry than the survey that produced them. Gaps that follow a recorded column can be filled in from it, genuine extremes are kept, and every correction is recorded.
+:::
+
+## Key points {.closing}
+
+::: {.closing}
+::: {.points}
+- 800 rows from 160 sites hold fewer independent observations than they seem to.
+- Each kind of variable needs its own preparation before a model can use it.
+- Check new data in a fixed order, and ask why a value is missing before fixing it.
+:::
+
+::: {.more}
+The full section, with code in R and Python, is on the [course site](../chapters/03-marine-data/index.html).
+:::
+:::

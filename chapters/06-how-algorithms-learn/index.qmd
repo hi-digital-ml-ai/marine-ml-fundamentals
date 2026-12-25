@@ -1,0 +1,60 @@
+---
+title: "6 · How machine-learning algorithms learn"
+description: "The loss, and the search for the parameters."
+categories: [optimisation]
+listing:
+  id: pages
+  # Each card takes its title from the page and gives it one sentence here.
+  contents:
+    - path: loss-functions.qmd
+      description: "A fit makes one number, the loss, as small as it can, and squared and absolute error weigh the same misses very differently."
+    - path: parameter-estimation.qmd
+      description: "A few models get their parameters from a formula and the rest search for them, and a failed search still prints coefficients."
+    - path: gradient-descent.qmd
+      description: "Gradient descent steps downhill; the step size decides whether it arrives, and the units of the inputs how long it takes."
+  type: grid
+  grid-columns: 3
+  sort: "order"
+  fields: [title, description]
+toc: false
+---
+
+## Overview
+
+Fitting a model sounds like a single act, but it is a search: the algorithm scores how
+wrong the model is, changes its parameters to make that score a little smaller, and
+repeats until further changes stop helping. The three pages in this section take that
+loop apart: the score being made smaller, the ways the parameters are found, and the
+simplest search.
+
+## Lecture notes
+
+[Summary slides](../../slides/06-how-algorithms-learn.qmd) cover each page of the
+section, with speaker notes.
+
+## Pages in this section
+
+::: {#pages}
+:::
+
+## Optional viewing
+
+This video was made for the longer course, [ML Basics for Marine
+Science](https://hi-digital-ml-ai.github.io/ml-basic/). It also covers likelihood and
+priors, which this course leaves out.
+
+{{< video https://www.youtube.com/watch?v=h50eUwmMi3Y title="How algorithms learn: the loss, the search and its assumptions" >}}
+
+## Further resources
+
+**Documentation**
+
+- [Stochastic gradient descent](https://scikit-learn.org/stable/modules/sgd.html), scikit-learn user guide. Includes practical tips on why these methods need standardised inputs, the point [Gradient descent](gradient-descent.qmd) makes on the survey.
+
+**Video**
+
+::: {.video-list}
+- [![](../../img/video/IHZwWFHWa-w.jpg){.video-thumb fig-alt="Gradient descent, how neural networks learn, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=IHZwWFHWa-w)
+
+  [Gradient descent, how neural networks learn](https://www.youtube.com/watch?v=IHZwWFHWa-w), 3Blue1Brown. Deep Learning chapter 2. The best visual account of descending a loss surface, and it assumes no calculus you do not already have.
+:::

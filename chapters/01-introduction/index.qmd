@@ -1,0 +1,60 @@
+---
+title: "1 · Introduction to machine learning in marine science"
+description: "What machine learning is, and the work it does in marine science."
+categories: [foundations]
+listing:
+  id: pages
+  # Each card takes its title from the page and gives it one sentence here.
+  contents:
+    - path: types-of-learning.qmd
+      description: "Supervised learning predicts a known answer and unsupervised learning looks for groups, shown with k-nearest neighbours and k-means."
+    - path: applications-in-marine-science.qmd
+      description: "Most marine applications fall into six tasks, each with one typical way of going wrong."
+  type: grid
+  grid-columns: 3
+  sort: "order"
+  fields: [title, description]
+toc: false
+---
+
+## Overview
+
+Machine learning builds a model from examples: instead of writing down the rule that
+links water temperature to where a species lives, you give a method many stations where
+the answer is known, and it finds the rule itself. This section sets out the main kinds
+of learning on one simulated coastal survey, then the tasks machine learning does in
+marine science.
+
+## Lecture notes
+
+[Summary slides](../../slides/01-introduction.qmd) cover each page of the section, with
+speaker notes.
+
+## Pages in this section
+
+::: {#pages}
+:::
+
+## Optional viewing
+
+This video was made for the longer course, [ML Basics for Marine
+Science](https://hi-digital-ml-ai.github.io/ml-basic/). It also covers prediction
+against explanation and generative models, which this course leaves out.
+
+{{< video https://www.youtube.com/watch?v=o8nlf7Mu_jU title="Introduction: a map of machine learning" >}}
+
+## Further resources
+
+**Documentation**
+
+- [Get Started](https://www.tidymodels.org/start/), tidymodels. Five short articles that build one model from scratch, in the order this course uses.
+- [Getting started](https://scikit-learn.org/stable/getting_started.html), scikit-learn. The same ground in one page, for readers who work in Python.
+- [Choosing the right estimator](https://scikit-learn.org/stable/machine_learning_map.html), scikit-learn. A flowchart from the size and shape of your data to a method. Treat it as a starting point rather than an answer.
+
+**Video**
+
+::: {.video-list}
+- [![](../../img/video/Gv9_4yMHFhI.jpg){.video-thumb fig-alt="A Gentle Introduction to Machine Learning, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=Gv9_4yMHFhI)
+
+  [A Gentle Introduction to Machine Learning](https://www.youtube.com/watch?v=Gv9_4yMHFhI), StatQuest with Josh Starmer. Training and testing, and why the distinction is the whole subject.
+:::

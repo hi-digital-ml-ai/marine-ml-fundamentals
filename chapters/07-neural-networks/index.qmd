@@ -1,0 +1,71 @@
+---
+title: "7 · Neural networks"
+description: "Neural networks as sums with a bend."
+categories: [neural-networks, optimisation]
+listing:
+  id: pages
+  # Each card takes its title from the page and gives it one sentence here.
+  contents:
+    - path: what-a-network-is.qmd
+      description: "A neuron is a regression you already know, and a layer of them, each with a bend, can follow a curve without being told its shape."
+    - path: forward-and-backward.qmd
+      description: "A forward pass computes the prediction, and backpropagation gives every weight its slope at once."
+    - path: training-a-network.qmd
+      description: "Validation error shows when to stop training, and runs from different random starts end in different places."
+    - path: autoencoders.qmd
+      description: "An autoencoder rebuilds its own input through a narrow middle, which gives a map of the data without a response."
+  type: grid
+  grid-columns: 3
+  sort: "order"
+  fields: [title, description]
+toc: false
+---
+
+## Overview
+
+Every part of a neural network is something the course has already met: weighted sums
+like those of linear regression, each followed by a bend, with weights learned by the
+same walk downhill as gradient descent. This section builds a small network by hand,
+checks it against arithmetic and trains one on the survey. It ends with an autoencoder,
+a network that learns with no response to predict.
+
+## Lecture notes
+
+[Summary slides](../../slides/07-neural-networks.qmd) cover each page of the section,
+with speaker notes.
+
+## Pages in this section
+
+::: {#pages}
+:::
+
+## Optional viewing
+
+This video was made for the longer course, [ML Basics for Marine
+Science](https://hi-digital-ml-ai.github.io/ml-basic/). It also covers when a network
+pays off, which this course leaves out.
+
+{{< video https://www.youtube.com/watch?v=zXEckaRs-Z4 title="Neural networks: sums with a bend, and when they pay off" >}}
+
+## Further resources
+
+**Documentation**
+
+- [`mlp()`](https://parsnip.tidymodels.org/reference/mlp.html), parsnip. The multilayer perceptron in the same specification idiom as every other model in the course.
+- [Neural network models (supervised)](https://scikit-learn.org/stable/modules/neural_networks_supervised.html), scikit-learn user guide. Includes the tips section on scaling and on how little data these need before they overfit.
+
+**Video**
+
+::: {.video-list}
+- [![](../../img/video/aircAruvnKk.jpg){.video-thumb fig-alt="But what is a neural network?, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=aircAruvnKk)
+
+  [But what is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk), 3Blue1Brown. Deep Learning chapter 1, and the clearest account anywhere of what the layers are doing.
+
+- [![](../../img/video/tIeHLnjs5U8.jpg){.video-thumb fig-alt="Backpropagation calculus, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=tIeHLnjs5U8)
+
+  [Backpropagation calculus](https://www.youtube.com/watch?v=tIeHLnjs5U8), 3Blue1Brown. Deep Learning chapter 4, for readers who want the derivative rather than the metaphor.
+
+- [![](../../img/video/CqOfi41LfDw.jpg){.video-thumb fig-alt="The Essential Main Ideas of Neural Networks, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=CqOfi41LfDw)
+
+  [The Essential Main Ideas of Neural Networks](https://www.youtube.com/watch?v=CqOfi41LfDw), StatQuest with Josh Starmer. A slower path to the same place.
+:::

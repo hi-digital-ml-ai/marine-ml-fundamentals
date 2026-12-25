@@ -1,0 +1,24 @@
+# For running the Python tabs and python/check-snippets.py, and for rendering a
+# revised page, whose Python tabs run through reticulate. Building the site from a
+# committed _freeze/ needs none of it.
+pandas>=2.2
+scikit-learn>=1.5
+scipy>=1.11
+
+# The Python tabs' figures, styled by python/mlbasic_theme.py to match R/theme.R.
+matplotlib>=3.8
+
+# Rendering only: pandas' to_markdown() uses it to show a DataFrame as a table
+# (R/python-tabs.R).
+tabulate>=0.9
+
+# Only where scikit-learn has no equivalent: confidence intervals, GLM inference
+# (standard errors, p-values, deviance) and the negative binomial, on the
+# regression and How algorithms learn pages.
+statsmodels>=0.14
+
+# The XGBoost page (section 5). Both packages are imported as `xgboost`. The CPU-only one
+# is about 5 MB; the standard one adds some 380 MB of graphics-card libraries on Linux.
+# There is no CPU-only build for macOS, where the standard one is small.
+xgboost-cpu>=3.0; platform_system != "Darwin"
+xgboost>=3.0; platform_system == "Darwin"

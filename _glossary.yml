@@ -1,0 +1,348 @@
+# The course glossary: one entry per term, in the order the course introduces them.
+# tools/glossary.lua shows a page's own terms in its "New terms on this page" box
+# ({{< new-terms >}}) and every term on glossary.qmd ({{< glossary >}}).
+#
+#   term:        as it is written in bold on the page
+#   definition:  one plain sentence, no links; it must agree with the page's own sentence
+#   page:        the page that first explains the term, from the project root
+#   more:        optional, a later page that covers it in full
+
+terms:
+
+  # 01-introduction/types-of-learning
+  - term: "Supervised learning"
+    definition: "Learning from examples whose answer is known, in order to predict the answer for new examples."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Input (feature)"
+    definition: "A measurement a model uses to make its prediction, such as temperature or depth."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Outcome"
+    definition: "The answer a supervised model learns to predict, such as whether a species is present."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Label"
+    definition: "A known outcome, especially one a person assigned, such as a species named from an image."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Regression"
+    definition: "A supervised task whose outcome is a quantity, such as a number of animals; not only linear regression."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Classification"
+    definition: "A supervised task whose outcome is a category, such as present or absent."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Unsupervised learning"
+    definition: "Looking for structure, such as groups of similar examples, in measurements that come with no answer."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Reinforcement learning"
+    definition: "Learning which actions to take from the rewards they bring; not covered in this course."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "k-nearest neighbours"
+    definition: "A supervised method that predicts for a new case from the k most similar cases in the data: the share of each category, or the average of a quantity."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Scaling"
+    definition: "Putting inputs on a common scale, for example by subtracting each one's mean and dividing by its standard deviation, so that no input dominates a distance."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Recipe"
+    definition: "In tidymodels, the list of a model's outcome and inputs together with the steps that prepare the data, such as scaling."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "k-means clustering"
+    definition: "An unsupervised method that sorts cases into k groups, moving each group's centre to the average of its members until no case changes group."
+    page: chapters/01-introduction/types-of-learning.qmd
+  - term: "Cluster"
+    definition: "A group of similar cases found by an unsupervised method."
+    page: chapters/01-introduction/types-of-learning.qmd
+
+  # 01-introduction/applications-in-marine-science
+  - term: "Emulator"
+    definition: "A fast machine-learning copy of a slow simulation, such as an ocean model, trained on the simulation's own output and valid only within the conditions it was trained on."
+    page: chapters/01-introduction/applications-in-marine-science.qmd
+
+  # 02-tools/r-with-tidymodels
+  - term: "tidymodels"
+    definition: "A collection of R packages that sets up different models in the same steps: split, recipe, model specification, workflow, fit, predict and score."
+    page: chapters/02-tools/r-with-tidymodels.qmd
+  - term: "Package"
+    definition: "A bundle of functions that someone has written and shared, loaded into R with library() or into Python with import."
+    page: chapters/02-tools/r-with-tidymodels.qmd
+  - term: "Pipe"
+    definition: "R's |> operator, which passes the result on its left into the function on its right; read it as \"and then\"."
+    page: chapters/02-tools/r-with-tidymodels.qmd
+  - term: "Model specification"
+    definition: "In tidymodels, the choice of method and its settings, such as linear_reg(), made before any data are seen."
+    page: chapters/02-tools/r-with-tidymodels.qmd
+
+  # 02-tools/python-with-scikit-learn
+  - term: "scikit-learn"
+    definition: "The most widely used Python package for machine learning; the course's Python tabs are written with it."
+    page: chapters/02-tools/python-with-scikit-learn.qmd
+  - term: "Method (Python)"
+    definition: "A function that belongs to an object and is reached with a dot, such as model.fit()."
+    page: chapters/02-tools/python-with-scikit-learn.qmd
+  - term: "Transformer"
+    definition: "In scikit-learn, an object that prepares columns, such as filling gaps or turning categories into numbers, learning what it needs from the training data."
+    page: chapters/02-tools/python-with-scikit-learn.qmd
+  - term: "Estimator"
+    definition: "In scikit-learn, a model object, such as LinearRegression(), that learns from data with .fit() and predicts with .predict()."
+    page: chapters/02-tools/python-with-scikit-learn.qmd
+  - term: "Pipeline"
+    definition: "In scikit-learn, transformers and an estimator joined into one object that is fitted and applied as a whole; tidymodels' workflow does the same job."
+    page: chapters/02-tools/python-with-scikit-learn.qmd
+
+  # 03-marine-data/the-coastal-survey
+  - term: "Station"
+    definition: "One visit of the survey ship to one place, where the water is measured and the seabed sampled; one row of the survey."
+    page: chapters/03-marine-data/the-coastal-survey.qmd
+  - term: "Observation"
+    definition: "One row of a data table: one thing that was measured, such as one station; machine learning also calls it an example, instance or sample."
+    page: chapters/03-marine-data/the-coastal-survey.qmd
+  - term: "Correlation"
+    definition: "A number from −1 to 1 for how closely two columns follow a straight-line link: 1 if they always rise together, −1 if one always falls as the other rises, 0 for no straight-line link."
+    page: chapters/03-marine-data/the-coastal-survey.qmd
+  - term: "Pseudo-replication"
+    definition: "Treating rows that share a source, such as repeat visits to one site, as if they were independent observations, which makes the evidence look stronger than it is."
+    page: chapters/03-marine-data/the-coastal-survey.qmd
+
+  # 03-marine-data/marine-data-types
+  - term: "Continuous variable"
+    definition: "A measured quantity, where a difference of one unit means the same everywhere on the scale, such as temperature or depth."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Categorical variable"
+    definition: "A variable that puts each row into one of a fixed set of groups, such as a seabed type or a vessel."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Nominal"
+    definition: "A category with no order between its groups, such as sand, mud, gravel and rock."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Ordinal"
+    definition: "A category whose groups have an order but no known spacing, such as low, medium and high; coding them 1, 2, 3 assumes the spacing."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Circular variable"
+    definition: "A variable that returns to where it started, such as month, time of day or a bearing; encoded as its sine and cosine so that the ends of the cycle are neighbours."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Profile"
+    definition: "A series of measurements down the water at one place and time, such as a CTD cast; usually summarised into one row per cast."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Compositional data"
+    definition: "Shares of a whole that sum to one, such as the proportion of each species in a sample, so that one share can rise only if others fall."
+    page: chapters/03-marine-data/marine-data-types.qmd
+  - term: "Log-ratio"
+    definition: "The log of one share divided by another share, or by the average of the shares, which frees compositional data from summing to one."
+    page: chapters/03-marine-data/marine-data-types.qmd
+
+  # 03-marine-data/exploring-and-cleaning
+  - term: "Exploratory data analysis"
+    definition: "A first look at a dataset, by plots and counts, whose aim is to find what is wrong with it before any model is fitted."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Sentinel value"
+    definition: "A number such as −999 written in place of a missing value, which a model or summary will treat as a real measurement unless it is converted."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Missing value"
+    definition: "A value that was not recorded, written NA in R and NaN in Python, so that no summary mistakes it for a measurement."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Outlier"
+    definition: "A value far from the rest of the data: sometimes an error, often a genuine extreme that should be kept."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Missing completely at random"
+    definition: "Gaps that follow nothing at all, such as a dropped sample bottle; dropping those rows costs precision but adds no bias."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Missing at random"
+    definition: "Gaps that follow something that was recorded, such as the season, so the recorded columns can help fill them in."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Missing not at random"
+    definition: "Gaps that depend on the missing value itself, such as a sensor that fails in the conditions it should measure; no fix from the data alone can repair them."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+  - term: "Imputation"
+    definition: "Filling in missing values by predicting them from the columns that were recorded, done as part of the model so that the test data play no part."
+    page: chapters/03-marine-data/exploring-and-cleaning.qmd
+
+  # 04-supervised-learning/linear-and-polynomial-regression
+  - term: "Polynomial regression"
+    definition: "Linear regression with squared (or higher) powers of an input added as extra columns, so its prediction can curve and peak."
+    page: chapters/04-supervised-learning/linear-and-polynomial-regression.qmd
+
+  # 04-supervised-learning/logistic-regression
+  - term: "Logistic regression"
+    definition: "A model for a yes-or-no outcome that predicts the log-odds with a weighted sum of the inputs, so its predicted probability stays between 0 and 1."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "Odds"
+    definition: "The probability that something happens divided by the probability that it does not: a probability of 0.8 gives odds of 4."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "Log-odds"
+    definition: "The logarithm of the odds, which can take any value; logistic regression predicts it with a weighted sum."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "Odds ratio"
+    definition: "A coefficient of logistic regression raised as a power of e: the factor by which one extra unit of the input multiplies the odds."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "Threshold"
+    definition: "The probability at or above which a model's answer is yes; 0.5 by default, but best chosen from what each kind of mistake costs."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "False alarm"
+    definition: "An answer of yes where the truth is no."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "Miss"
+    definition: "An answer of no where the truth is yes."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+  - term: "Accuracy"
+    definition: "The share of yes-or-no answers that are right."
+    page: chapters/04-supervised-learning/logistic-regression.qmd
+
+  # 05-decision-trees/decision-trees
+  - term: "Leaf"
+    definition: "A final group of a decision tree, split no further; it predicts the average outcome of the training examples in it, or for a category the share of each."
+    page: chapters/05-decision-trees/decision-trees.qmd
+  - term: "Depth"
+    definition: "The number of questions a decision tree asks from the top to a leaf; a deeper tree fits its training data more closely."
+    page: chapters/05-decision-trees/decision-trees.qmd
+
+  # 05-decision-trees/forests-and-boosting
+  - term: "Random forest"
+    definition: "A model that grows many decision trees side by side, each on a bootstrap sample and choosing among a few random inputs at each question, and averages their predictions."
+    page: chapters/05-decision-trees/forests-and-boosting.qmd
+  - term: "Boosting"
+    definition: "A model that adds small decision trees one after another, each fitted to the errors the trees before it left, and predicts with their sum."
+    page: chapters/05-decision-trees/forests-and-boosting.qmd
+  - term: "Bootstrap sample"
+    definition: "A sample of the same size as the data, drawn from it with replacement, so some examples appear twice or more and others not at all."
+    page: chapters/05-decision-trees/forests-and-boosting.qmd
+  - term: "Out-of-bag error"
+    definition: "A random forest's error when each training example is predicted only by the trees whose bootstrap samples left it out; a score on unseen examples without holding data back."
+    page: chapters/05-decision-trees/forests-and-boosting.qmd
+  - term: "Learning rate"
+    definition: "A number that scales each step of learning: in boosting, the share of each new tree's prediction added to the total; in gradient descent, how far each step goes."
+    page: chapters/05-decision-trees/forests-and-boosting.qmd
+    more: chapters/06-how-algorithms-learn/gradient-descent.qmd
+
+  # 06-how-algorithms-learn/loss-functions
+  - term: "Residual"
+    definition: "How far one prediction missed: the observed value minus the predicted one."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Noise"
+    definition: "The part of an outcome that the conditions do not decide, such as patchy animals or chance, which no model can predict."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Loss function"
+    definition: "A rule that turns a residual into a penalty: zero for a perfect prediction, and larger the worse the miss."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Squared error"
+    definition: "A loss that multiplies the residual by itself, so a miss of 10 costs a hundred times a miss of 1."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Absolute error"
+    definition: "A loss that drops the residual's sign, so a miss of 10 costs ten times a miss of 1."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Objective"
+    definition: "The loss averaged over the data, possibly with a penalty added: the one number a fit makes as small as it can."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Mean squared error"
+    definition: "The squared error averaged over the data; its square root is the RMSE."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Poisson deviance"
+    definition: "The loss for counts, which prices a miss by how many animals were expected, so missing by 5 costs more where few were expected."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+  - term: "Log loss"
+    definition: "The loss for a predicted probability, which grows with how little probability the model gave to what happened."
+    page: chapters/06-how-algorithms-learn/loss-functions.qmd
+
+  # 06-how-algorithms-learn/parameter-estimation
+  - term: "Parameter"
+    definition: "A number the fit chooses from the data, such as a slope or the value a tree splits at."
+    page: chapters/06-how-algorithms-learn/parameter-estimation.qmd
+  - term: "Normal equations"
+    definition: "The equations whose solution gives linear regression's coefficients directly, in one step, without a search."
+    page: chapters/06-how-algorithms-learn/parameter-estimation.qmd
+  - term: "Converged"
+    definition: "Said of a search that stopped because its steps no longer improved the fit by more than a set amount, rather than because it ran out of steps."
+    page: chapters/06-how-algorithms-learn/parameter-estimation.qmd
+  - term: "Separation"
+    definition: "When one input splits the two classes completely, so a classifier's coefficient grows without limit and the search never finds a lowest point."
+    page: chapters/06-how-algorithms-learn/parameter-estimation.qmd
+  - term: "Greedy"
+    definition: "Said of a search that takes the best step now and never goes back to change it, as a decision tree does with its splits."
+    page: chapters/06-how-algorithms-learn/parameter-estimation.qmd
+
+  # 06-how-algorithms-learn/gradient-descent
+  - term: "Gradient descent"
+    definition: "A search that finds which way is downhill on the objective and takes a step that way, again and again, until the ground is flat."
+    page: chapters/06-how-algorithms-learn/gradient-descent.qmd
+  - term: "Gradient"
+    definition: "The slope of the objective along each parameter, which together point uphill."
+    page: chapters/06-how-algorithms-learn/gradient-descent.qmd
+  - term: "Stochastic gradient descent"
+    definition: "Gradient descent in which each step uses a small random batch of the observations instead of all of them."
+    page: chapters/06-how-algorithms-learn/gradient-descent.qmd
+    more: chapters/07-neural-networks/training-a-network.qmd
+
+  # 07-neural-networks/what-a-network-is
+  - term: "Neural network"
+    definition: "A model built from many small regressions joined together, each taking a weighted sum of its inputs and bending the result, with the bent results added up into a prediction."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Neuron"
+    definition: "One unit of a neural network: a weighted sum of its inputs plus a bias, passed through an activation function."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Weight"
+    definition: "The number a neuron multiplies one of its inputs by; a network learns its weights from the data, as a regression learns its coefficients."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Bias (of a neuron)"
+    definition: "The constant a neuron adds to its weighted sum, like the intercept of a regression."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Activation function"
+    definition: "The bend a neuron applies to its weighted sum; without it, a network of any size adds up to one straight line."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Hidden layer"
+    definition: "Several neurons that read the same inputs and pass their results on to the next layer; nothing outside the network sees their values."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Hidden unit"
+    definition: "One neuron in a hidden layer."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Logistic function"
+    definition: "The S-shaped curve of logistic regression, rising from 0 to 1; used as an activation function."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "Tanh"
+    definition: "An S-shaped activation function rising from −1 to 1, the logistic function stretched and shifted."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+  - term: "ReLU"
+    definition: "Rectified linear unit: an activation function that is zero below zero and a straight line above it, the usual choice in large networks."
+    page: chapters/07-neural-networks/what-a-network-is.qmd
+
+  # 07-neural-networks/forward-and-backward
+  - term: "Backpropagation"
+    definition: "Passing a network's error back through its layers, from the output to the inputs, to find the slope of the loss for every weight in one pass."
+    page: chapters/07-neural-networks/forward-and-backward.qmd
+  - term: "Forward propagation"
+    definition: "Pushing the inputs through a network layer by layer to the prediction, keeping every value on the way for the backward pass."
+    page: chapters/07-neural-networks/forward-and-backward.qmd
+  - term: "Plateau"
+    definition: "A nearly flat stretch of the loss during training, where the slopes are tiny and progress pauses before the loss falls again."
+    page: chapters/07-neural-networks/forward-and-backward.qmd
+  - term: "BFGS"
+    definition: "A search for the lowest loss that also tracks how the slopes change from step to step and chooses its own step size, so it needs no learning rate; the nnet package uses it."
+    page: chapters/07-neural-networks/forward-and-backward.qmd
+  - term: "Vanishing gradient"
+    definition: "Slopes that shrink as they pass back through many layers of flat-ended bends such as tanh, so the weights near the inputs barely move."
+    page: chapters/07-neural-networks/forward-and-backward.qmd
+
+  # 07-neural-networks/training-a-network
+  - term: "Early stopping"
+    definition: "Keeping a network's weights from the training step where the error on validation data was lowest, instead of the last step; it restrains the weights as a penalty does."
+    page: chapters/07-neural-networks/training-a-network.qmd
+  - term: "Mini-batch"
+    definition: "A small random group of the training rows used for one step of gradient descent, so each step is quick on a large dataset."
+    page: chapters/07-neural-networks/training-a-network.qmd
+  - term: "Epoch"
+    definition: "One pass through all the mini-batches, so that every training row has been used once; the usual unit for how long a network trains."
+    page: chapters/07-neural-networks/training-a-network.qmd
+  - term: "Multilayer perceptron"
+    definition: "The usual name for a network of fully connected layers like those in this course; tidymodels fits one with mlp()."
+    page: chapters/07-neural-networks/training-a-network.qmd
+
+  # 07-neural-networks/autoencoders
+  - term: "Autoencoder"
+    definition: "A network trained to rebuild its own input through a narrow middle, so it learns a small map of the rows with no response to predict."
+    page: chapters/07-neural-networks/autoencoders.qmd
+  - term: "Encoder"
+    definition: "The half of an autoencoder that takes each row's many columns down to a few values, the code."
+    page: chapters/07-neural-networks/autoencoders.qmd
+  - term: "Code (autoencoder)"
+    definition: "The few values in an autoencoder's narrow middle; they place each row on a small map, like PCA's scores, but nothing says what each value means."
+    page: chapters/07-neural-networks/autoencoders.qmd
+  - term: "Decoder"
+    definition: "The half of an autoencoder that rebuilds the row from its code."
+    page: chapters/07-neural-networks/autoencoders.qmd
+  - term: "Reconstruction error"
+    definition: "The mean squared difference between a row and its rebuilt version; the loss an autoencoder makes small, and large for rows unlike the training data."
+    page: chapters/07-neural-networks/autoencoders.qmd

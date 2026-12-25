@@ -1,0 +1,53 @@
+---
+title: "5 · Decision trees"
+description: "From one tree to many."
+categories: [supervised, trees-ensembles]
+listing:
+  id: pages
+  # Each card takes its title from the page and gives it one sentence here.
+  contents:
+    - path: decision-trees.qmd
+      description: "A decision tree predicts by asking yes-or-no questions about the inputs, and each extra level fits the training stations more closely."
+    - path: forests-and-boosting.qmd
+      description: "A random forest averages many trees and boosting adds small trees that fix earlier mistakes, and both are steadier than one tree."
+  type: grid
+  grid-columns: 3
+  sort: "order"
+  fields: [title, description]
+toc: false
+---
+
+## Overview
+
+A decision tree predicts by asking a short list of yes-or-no questions, much like an
+identification key. One tree is easy to read but changes with its data, so most
+practical methods combine many. This section grows a single tree, then averages many
+trees in a random forest and adds small trees in sequence with boosting.
+
+## Lecture notes
+
+[Summary slides](../../slides/05-decision-trees.qmd) cover each page of the section,
+with speaker notes.
+
+## Pages in this section
+
+::: {#pages}
+:::
+
+## Further resources
+
+**Documentation**
+
+- [Ensembles](https://scikit-learn.org/stable/modules/ensemble.html), scikit-learn user guide. Forests and boosting, with the settings that matter for each.
+
+**Video**
+
+::: {.video-list}
+- [![](../../img/video/7VeUPuFGJHk.jpg){.video-thumb fig-alt="StatQuest: Decision Trees, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=7VeUPuFGJHk)
+
+  [StatQuest: Decision Trees](https://www.youtube.com/watch?v=7VeUPuFGJHk), StatQuest with Josh Starmer.
+
+- [![](../../img/video/J4Wdy0Wc_xQ.jpg){.video-thumb fig-alt="StatQuest: Random Forests Part 1, on YouTube" loading="lazy"}](https://www.youtube.com/watch?v=J4Wdy0Wc_xQ)
+
+  [StatQuest: Random Forests Part 1](https://www.youtube.com/watch?v=J4Wdy0Wc_xQ), StatQuest with Josh Starmer. Growing each tree on a resampled copy of the data, and the out-of-bag error that this gives without a separate validation set.
+:::

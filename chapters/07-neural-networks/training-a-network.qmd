@@ -1,0 +1,478 @@
+---
+title: "Training a network"
+description: "A network keeps improving on its training data long after it stops improving on new data, and two runs from different random starts end in different places. Validation error shows when to stop, and repeated runs show how much the start matters."
+order: 3
+categories: [neural-networks, optimisation, tuning]
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidymodels)
+library(tidyverse)
+source(here::here("R/theme.R"))
+source(here::here("R/data.R"))
+source(here::here("R/python-tabs.R"))
+f3 <- \(x) sprintf("%.3f", x)
+```
+
+{{< new-terms >}}
+
+## A network's training has to be watched
+
+A straight line fitted by gradient descent has one lowest point, and every walk downhill
+reaches it. A network's loss is different in two ways. With many weights it can keep
+falling on the training data long after the network has stopped improving on new data,
+so how long to train is a choice. And the loss has many valleys, so two runs that start
+from different random weights end in different places. This page shows how validation
+data decide when to stop, how much the random start changes the result, and how networks
+are trained on datasets too large to use whole at every step.
+
+{{< include ../../_snippets/simulated-data.qmd >}}
+
+{{< include ../../_snippets/python-tabs-run.qmd >}}
+
+::: {.diagram}
+![Three things that shape training: validation error says when to stop, the random starting weights decide which valley the walk ends in, and large datasets are walked one small group of rows at a time.](img/training-settings.svg){fig-alt="Three cards. When to stop, early stopping: two curves of error against training steps, training error falling all the way and validation error falling then rising, with a dashed line at its lowest point marked stop here; keep the weights where validation error is lowest; training error keeps falling. Random start, the seed: a wavy loss curve with two valleys and two starting points, start A and start B, each rolling into a different valley; different starting weights end in different valleys; fit several and report the spread. Mini-batches, large datasets: a column of twelve rows in three colours, mixed, and an arrow to the same rows sorted into three groups of four labelled step 1, step 2 and step 3, with a bracket marking one epoch; each step uses a small random group of the rows; one pass through all of them is an epoch."}
+:::
+
+The number of steps is a hyperparameter, chosen on validation data like the node size on
+[Hyperparameter selection](../05-generalisation/hyperparameter-selection.qmd). The
+starting weights are random, so they are not chosen at all; what matters is how much they
+change the result.
+
+Two settings work exactly as in [Gradient
+descent](../06-how-algorithms-learn/gradient-descent.qmd). The learning rate is tried at
+values a few times apart: too small crawls, and too large overshoots further on every
+step until the loss becomes `NaN`, R's "not a number", often with no error or warning.
+And the inputs are standardised, as [Scaling and
+encoding](../02-marine-data/scaling-and-encoding.qmd) explains, so that one learning rate
+suits every weight: put `step_normalize()` in every network's recipe.
+
+## Worked example
+
+The network is the one from [Forward propagation and
+backpropagation](forward-and-backward.qmd): depth, temperature and chlorophyll,
+standardised, predict abundance on a log scale through one hidden layer of tanh units.
+This time 200 stations are held back as validation data, so we can watch the network on
+stations it is not fitted to. `train()` now records the loss on both sets at every step.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: network
+survey <- load_coastal_survey_clean()
+
+model_data <- survey |>
+  select(abundance, depth_m, temperature_c, chlorophyll_mg_m3) |>
+  drop_na()
+
+X <- cbind(depth       = as.numeric(scale(model_data$depth_m)),
+           temperature = as.numeric(scale(model_data$temperature_c)),
+           chlorophyll = as.numeric(scale(log1p(model_data$chlorophyll_mg_m3))))
+y <- log1p(model_data$abundance)
+
+set.seed(20)
+validation <- sample(nrow(X), 200)
+X_train <- X[-validation, ]; y_train <- y[-validation]
+X_valid <- X[validation, ];  y_valid <- y[validation]
+
+# The same network and passes as on Forward propagation and backpropagation
+initialise <- function(seed, n_hidden) {
+  set.seed(seed)
+  list(W1 = matrix(rnorm(ncol(X) * n_hidden, 0, 0.5), ncol(X), n_hidden),
+       b1 = rep(0, n_hidden),
+       w2 = rnorm(n_hidden, 0, 0.5),
+       b2 = mean(y_train))
+}
+
+forward <- function(par, X) {
+  A1 <- tanh(sweep(X %*% par$W1, 2, par$b1, "+"))
+  list(A1 = A1, prediction = as.numeric(A1 %*% par$w2 + par$b2))
+}
+
+loss <- function(par, X, y) mean((y - forward(par, X)$prediction)^2)
+
+backward <- function(par, X, y) {
+  f <- forward(par, X)
+  d_prediction <- -2 * (y - f$prediction) / nrow(X)
+  d_Z1 <- outer(d_prediction, par$w2) * (1 - f$A1^2)
+  list(W1 = t(X) %*% d_Z1, b1 = colSums(d_Z1),
+       w2 = as.numeric(t(f$A1) %*% d_prediction), b2 = sum(d_prediction))
+}
+
+# Gradient descent on the training stations, scoring both sets after every step
+train <- function(par, learning_rate, steps) {
+  training <- validation <- numeric(steps)
+  for (step in seq_len(steps)) {
+    gradient <- backward(par, X_train, y_train)
+    for (nm in names(par)) {
+      par[[nm]] <- par[[nm]] - learning_rate * gradient[[nm]]
+    }
+    training[step]   <- loss(par, X_train, y_train)
+    validation[step] <- loss(par, X_valid, y_valid)
+  }
+  list(par = par, training = training, validation = validation)
+}
+```
+
+## Python
+
+```{python}
+import numpy as np
+import pandas as pd
+
+from mlbasic_data import load_coastal_survey_clean
+
+survey = load_coastal_survey_clean()
+
+model_data = survey[["abundance", "depth_m", "temperature_c",
+                     "chlorophyll_mg_m3"]].dropna().reset_index(drop=True)
+
+def standardise(column):
+    return ((column - column.mean()) / column.std()).to_numpy()
+
+X = np.column_stack([standardise(model_data["depth_m"]),
+                     standardise(model_data["temperature_c"]),
+                     standardise(np.log1p(model_data["chlorophyll_mg_m3"]))])
+y = np.log1p(model_data["abundance"]).to_numpy()
+
+# 200 stations held back as validation data
+rng = np.random.default_rng(20)
+validation = np.zeros(len(X), dtype=bool)
+validation[rng.choice(len(X), size=200, replace=False)] = True
+X_train, y_train = X[~validation], y[~validation]
+X_valid, y_valid = X[validation], y[validation]
+
+# The same network and passes as on Forward propagation and backpropagation
+def initialise(seed, n_hidden):
+    rng = np.random.default_rng(seed)
+    return {"W1": rng.normal(0, 0.5, (X.shape[1], n_hidden)),
+            "b1": np.zeros(n_hidden),
+            "w2": rng.normal(0, 0.5, n_hidden),
+            "b2": np.array([y_train.mean()])}
+
+def forward(par, X):
+    A1 = np.tanh(X @ par["W1"] + par["b1"])
+    return {"A1": A1, "prediction": A1 @ par["w2"] + par["b2"]}
+
+def loss(par, X, y):
+    return np.mean((y - forward(par, X)["prediction"]) ** 2)
+
+def backward(par, X, y):
+    f = forward(par, X)
+    d_prediction = -2 * (y - f["prediction"]) / len(X)
+    d_Z1 = np.outer(d_prediction, par["w2"]) * (1 - f["A1"] ** 2)
+    return {"W1": X.T @ d_Z1, "b1": d_Z1.sum(axis=0),
+            "w2": f["A1"].T @ d_prediction, "b2": np.array([d_prediction.sum()])}
+
+# Gradient descent on the training stations, scoring both sets after every step
+def train(par, learning_rate, steps):
+    training_loss, validation_loss = np.zeros(steps), np.zeros(steps)
+    for step in range(steps):
+        gradient = backward(par, X_train, y_train)
+        par = {name: par[name] - learning_rate * gradient[name] for name in par}
+        training_loss[step] = loss(par, X_train, y_train)
+        validation_loss[step] = loss(par, X_valid, y_valid)
+    return {"par": par, "training": training_loss, "validation": validation_loss}
+```
+
+:::
+
+### Early stopping keeps the weights with the lowest validation error
+
+This network has 40 hidden units for `r nrow(X_train)` training stations, far more than
+it needs, and trains for 8,000 steps.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: long-run
+big <- train(initialise(5, 40), learning_rate = 0.05, steps = 8000)
+best_step <- which.min(big$validation)
+```
+
+## Python
+
+```{python}
+big = train(initialise(5, 40), learning_rate=0.05, steps=8000)
+best_step = int(np.argmin(big["validation"])) + 1     # steps count from 1
+```
+
+:::
+
+```{r}
+#| label: stop-numbers
+#| include: false
+last_step <- length(big$validation)
+fmt_step  <- \(s) format(s, big.mark = ",")
+worse_pct <- round(100 * (big$validation[last_step] /
+                            big$validation[best_step] - 1))
+saved_pct <- round(100 * (1 - best_step / last_step))
+```
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: fig-early-stopping
+#| fig-cap: !expr glue::glue("A network with 40 hidden units trained for 8,000 steps. Training error falls throughout. Validation error is lowest at step {fmt_step(best_step)} and then rises.")
+#| fig-alt: !expr glue::glue("Two curves of mean squared error against gradient-descent steps on a log scale. Both start high, training at {f3(big$training[1])} and validation at {f3(big$validation[1])}, and fall together. The training curve keeps falling, to {f3(big$training[last_step])} at step 8,000. The validation curve reaches its lowest point, {f3(big$validation[best_step])}, at step {fmt_step(best_step)}, where a dashed vertical line is drawn, then turns upward to {f3(big$validation[last_step])}, leaving a widening gap.")
+#| fig-width: 7.5
+#| fig-height: 4.4
+tibble(step = seq_along(big$training),
+       Training = big$training, Validation = big$validation) |>
+  pivot_longer(-step, names_to = "set", values_to = "mse") |>
+  ggplot(aes(step, mse, colour = set)) +
+  geom_vline(xintercept = best_step, linetype = "dashed", colour = "#9aa5ad") +
+  geom_line(linewidth = 0.8) +
+  annotate("text", x = best_step, y = 0.95, hjust = 1, size = 3.3,
+           colour = "#77818a",
+           label = paste0("Lowest validation error: step ",
+                          fmt_step(best_step), "  ")) +
+  scale_x_log10(breaks = c(1, 10, 100, 1000, 8000),
+                labels = scales::label_comma()) +
+  labs(x = "Gradient-descent step (log scale)", y = "Mean squared error",
+       colour = NULL)
+```
+
+## Python
+
+```{python}
+#| label: early-stopping-py
+#| fig-cap: "A network with 40 hidden units trained for 8,000 steps. Training error falls throughout. Validation error reaches its lowest point and then rises."
+#| fig-alt: "Two curves of mean squared error against gradient-descent steps on a log scale, drawn with matplotlib. Both start high and fall together. The training curve keeps falling to the last step. The validation curve reaches its lowest point, marked by a dashed vertical line, then turns upward, leaving a widening gap."
+#| fig-width: 7.5
+#| fig-height: 4.4
+import matplotlib.pyplot as plt
+
+from mlbasic_theme import ML_PALETTE
+
+steps = np.arange(1, len(big["training"]) + 1)
+
+fig, ax = plt.subplots(figsize=(7.5, 4.4))
+ax.axvline(best_step, linestyle="--", color="#9aa5ad")
+ax.plot(steps, big["training"], color=ML_PALETTE["blue"], linewidth=1.6,
+        label="Training")
+ax.plot(steps, big["validation"], color=ML_PALETTE["orange"], linewidth=1.6,
+        label="Validation")
+ax.text(best_step, ax.get_ylim()[1], f"Lowest validation error: step {best_step:,}  ",
+        ha="right", va="top", fontsize=10, color="#77818a")
+ax.set_xscale("log")
+ax.set_xticks([1, 10, 100, 1000, 8000], ["1", "10", "100", "1,000", "8,000"])
+ax.set(xlabel="Gradient-descent step (log scale)", ylabel="Mean squared error")
+ax.legend(loc="center left")
+
+plt.show()
+```
+
+:::
+
+Training error falls from `r f3(big$training[1])` to `r f3(big$training[last_step])` and
+is still falling at the end. Validation error is lowest at step `r fmt_step(best_step)`,
+at `r f3(big$validation[best_step])`, and rises to `r f3(big$validation[last_step])` by
+step 8,000, `r worse_pct`% worse. After step `r fmt_step(best_step)` the network is
+learning the training stations' noise. **Early stopping** keeps the weights from the step
+where validation error was lowest; here it also saves `r saved_pct`% of the steps.
+
+Early stopping is a form of regularisation. The weights start small, and a network with
+small weights is close to linear; training grows them. Stopping early limits how far
+they grow, which is what the ridge penalty of
+[Regularisation](../05-generalisation/regularisation.qmd) does directly.
+
+### The random start changes the score
+
+Ten networks with eight hidden units are trained the same way, differing only in the
+seed that draws their starting weights. Averaging their predictions gives an eleventh
+model.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: seeds
+seed_runs <- map(1:10, \(seed)
+  train(initialise(seed, 8), learning_rate = 0.2, steps = 3000))
+seed_mse  <- map_dbl(seed_runs, \(run) last(run$validation))
+
+averaged <- map(seed_runs, \(run) forward(run$par, X_valid)$prediction) |>
+  reduce(`+`) / length(seed_runs)
+averaged_mse <- mean((y_valid - averaged)^2)
+
+tibble(Model = c("Best single network", "Worst single network",
+                 "Average of all ten"),
+       `Validation MSE` = round(c(min(seed_mse), max(seed_mse),
+                                  averaged_mse), 3))
+```
+
+## Python
+
+```{python}
+seed_runs = [train(initialise(seed, 8), learning_rate=0.2, steps=3000)
+             for seed in range(1, 11)]
+seed_mse = np.array([run["validation"][-1] for run in seed_runs])
+
+averaged = np.mean([forward(run["par"], X_valid)["prediction"] for run in seed_runs],
+                   axis=0)
+averaged_mse = np.mean((y_valid - averaged) ** 2)
+
+pd.DataFrame({
+    "Model": ["Best single network", "Worst single network", "Average of all ten"],
+    "Validation MSE": np.round([seed_mse.min(), seed_mse.max(), averaged_mse], 3),
+})
+```
+
+:::
+
+```{r}
+#| label: seed-numbers
+#| include: false
+seed_spread <- f3(max(seed_mse) - min(seed_mse))
+n_beaten    <- sum(seed_mse > averaged_mse)
+```
+
+The ten networks share the data, the settings and the number of steps, yet their
+validation MSE spans `r seed_spread`. That is the seed alone: a network's loss has many
+valleys, and each start rolls into a different one. Averaging the ten networks'
+predictions scores `r f3(averaged_mse)`, better than
+`r xfun::numbers_to_words(n_beaten)` of the ten single networks, the same idea as the
+many trees of [Random forests and
+boosting](../05-decision-trees/forests-and-boosting.qmd).
+
+Fit a network several times from different seeds and report the spread. It comes on top
+of the spread that [Uncertainty and stability](../07-validation/uncertainty-and-stability.qmd)
+measures by drawing the sites again. On this survey, a difference between two networks
+smaller than `r seed_spread` could be the seed alone.
+
+## Large datasets are trained in mini-batches
+
+Every step on this page uses all `r nrow(X_train)` training stations to compute the
+slopes. With hundreds of thousands of rows that is slow, so large networks are trained on
+**mini-batches**: the rows are shuffled and split into small groups, say of 32, and each
+step uses one group. This is the stochastic gradient descent that [Gradient
+descent](../06-how-algorithms-learn/gradient-descent.qmd) named. Each step's slopes are
+then a noisy estimate, but they cost a fraction of the time, and the noise evens out over
+many steps. One pass through all the groups is an **epoch**, the usual unit for how long
+a network trains.
+
+## `mlp()` takes the settings as arguments
+
+In tidymodels a network is specified with `mlp()`, for **multilayer perceptron**, the
+usual name for the networks on these pages.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{r}
+#| label: tidymodels-mlp
+network <- mlp(hidden_units = 8, penalty = 0.01, epochs = 500) |>
+  set_engine("nnet") |>
+  set_mode("regression")
+
+network_data <- mutate(model_data, log_abundance = log1p(abundance))
+
+network_recipe <- recipe(
+    log_abundance ~ depth_m + temperature_c + chlorophyll_mg_m3,
+    data = network_data) |>
+  step_log(chlorophyll_mg_m3, offset = 1) |>
+  step_normalize(all_numeric_predictors())
+
+set.seed(6)
+fitted_network <- workflow(network_recipe, network) |>
+  fit(data = network_data[-validation, ])
+
+mlp_predictions <- augment(fitted_network, network_data[validation, ])
+mlp_mse <- mean((mlp_predictions$log_abundance - mlp_predictions$.pred)^2)
+tibble(`Validation MSE` = round(mlp_mse, 3))
+```
+
+## Python
+
+```{python}
+import warnings
+
+from sklearn.compose import ColumnTransformer
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.neural_network import MLPRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+
+network_data = model_data.assign(log_abundance=np.log1p(model_data["abundance"]))
+inputs = ["depth_m", "temperature_c", "chlorophyll_mg_m3"]
+
+# MLPRegressor is mlp(): hidden_layer_sizes is hidden_units and alpha the ridge
+# penalty. With solver="lbfgs", a search like nnet's BFGS, there is no learning
+# rate, and max_iter caps its steps as epochs does for the nnet engine.
+network = Pipeline([
+    ("log", ColumnTransformer([("chlorophyll", FunctionTransformer(np.log1p),
+                                ["chlorophyll_mg_m3"])], remainder="passthrough")),
+    ("standardise", StandardScaler()),
+    ("model", MLPRegressor(hidden_layer_sizes=(8,), activation="logistic",
+                           alpha=0.01, solver="lbfgs", max_iter=500,
+                           random_state=6)),
+])
+
+# The search stops at max_iter before it has settled, and says so in a warning.
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore", ConvergenceWarning)
+    fitted_network = network.fit(network_data.loc[~validation, inputs],
+                                 network_data.loc[~validation, "log_abundance"])
+
+predicted = fitted_network.predict(network_data.loc[validation, inputs])
+mlp_mse = np.mean((network_data.loc[validation, "log_abundance"] - predicted) ** 2)
+pd.DataFrame({"Validation MSE": [round(mlp_mse, 3)]})
+```
+
+:::
+
+With a small penalty and no early stopping, this network scores `r f3(mlp_mse)`, behind
+the averaged networks above; the second exercise below tries other penalties.
+
+`step_normalize()` standardises the inputs, and `penalty` is the ridge penalty on the
+weights. `hidden_units` and `penalty` take `tune()` and are chosen by cross-validation, as on
+[Hyperparameter selection](../05-generalisation/hyperparameter-selection.qmd). `epochs` means something
+slightly different here: the `nnet` engine does not use gradient descent but BFGS, the
+search described on [Forward propagation and backpropagation](forward-and-backward.qmd),
+so it has no learning rate, and `epochs` sets its maximum number of iterations
+(`maxit`). It still says how long to search.
+
+::: {.callout-note collapse="true"}
+## The maths, if you want it
+
+Each step of gradient descent moves every weight $w$ against its slope,
+$w \leftarrow w - \eta \, \partial L / \partial w$, where $\eta$ is the learning rate.
+With mini-batches, $L$ is the loss on one batch $B$ of rows,
+$L_B = \frac{1}{|B|} \sum_{i \in B} (y_i - \hat y_i)^2$, so every step sees a different
+batch. A ridge penalty $\lambda$ adds $\lambda \sum w^2$ to the loss, and the step
+becomes $w \leftarrow w - \eta \, (\partial L / \partial w + 2 \lambda w)$: every step
+also pulls each weight a little towards zero. Early stopping limits the same growth by
+limiting the number of steps.
+:::
+
+## Key points
+
+::: {.key-points}
+- A network's training error keeps falling after it stops improving on new data, and
+  its loss has many valleys, so training has to be watched on validation data.
+- **Early stopping** keeps the weights from the step where validation error is lowest,
+  here step `r fmt_step(best_step)` of 8,000. It restrains the weights as a penalty does.
+- Ten runs differing only in their seed varied by `r seed_spread` in validation MSE.
+  Report the spread across seeds, or average several networks.
+- Set the learning rate and standardise the inputs as for any gradient descent.
+- Large datasets are trained in **mini-batches**; an **epoch** is one pass through all of
+  them.
+:::
+
+## Try it yourself
+
+1. Train the 40-unit network with a learning rate of 0.2 instead of 0.05. Is its lowest
+   validation error reached sooner, and is it lower?
+2. Change `penalty` in `mlp()` to 0 and then to 1. Which gives the lowest validation MSE,
+   and how does it compare with the averaged networks?
